@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Note: SQLite doesn't support enums, so we use String fields
+// Role: "ADMIN" | "STUDENT"
+// Domain: "WEB" | "ML" | "CORE_CS"
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   // "ADMIN" or "STUDENT"
+  createdAt DateTime @default(now())
+
+  opportunities Opportunity[]
+  applications  Application[]
+  bookmarks     Bookmark[]
+}
+
+model Opportunity {
+  id              String   @id @default(uuid())
+  title           String
+  company         String
+  description     String
+  domain          String   // "WEB", "ML", or "CORE_CS"
+  location        String
+  applicationLink String
+  createdBy       String
+  createdAt       DateTime @default(now())
+
+  creator      User          @relation(fields: [createdBy], references: [id])
+  applications Application[]
+  bookmarks    Bookmark[]
+}
+
+model Application {
+  id            String   @id @default(uuid())
+  userId        String
+  opportunityId String
+  appliedAt     DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id])
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id])
+
+  @@unique([userId, opportunityId])
+}
+
+model Bookmark {
+  id            String   @id @default(uuid())
+  userId        String
+  opportunityId String
+  bookmarkedAt  DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id])
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id])
+
+  @@unique([userId, opportunityId])
+}
